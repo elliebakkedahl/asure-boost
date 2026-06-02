@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg: #111921;
+  --bg-2: #18222e;
+  --panel: #1A2533;
+  --ultra: #213265;
+  --line: #2A3646;
+  --blue: #068FBE;
+  --blue-bright: #3FB4DE;
+  --cyan: #47C3D3;
+  --gold: #FDBE5D;
+  --gold-deep: #E0972F;
+  --green: #7FBC42;
+  --red: #E92A32;
+  --text: #EAF1F6;
+  --muted: #ADAFB2;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply min-h-screen bg-bg text-text antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgba(6, 143, 190, 0.16), transparent 60%),
+    radial-gradient(900px 500px at 5% 110%, rgba(253, 190, 93, 0.1), transparent 55%);
+  font-family: 'Open Sans', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: rgba(253, 190, 93, 0.3);
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(220px) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+.animate-confetti {
+  animation: confetti-fall 1.6s ease-out forwards;
+}

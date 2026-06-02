@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String          @id @default(cuid())
+  email          String          @unique
+  name           String
+  displayName    String
+  division       String
+  role           String          @default("USER")
+  eligible       Boolean         @default(true)
+  eligibleReason String?
+  pointsBalance  Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  referrals      Referral[]
+  boardSquares   BoardSquare[]
+  pointsLedger   PointsLedger[]
+  raffleEntries  RaffleEntry[]
+  redemptions    Redemption[]
+}
+
+model Contest {
+  id                String         @id @default(cuid())
+  name              String
+  startAt           DateTime
+  endAt             DateTime
+  isActive          Boolean        @default(false)
+  boardSize         Int            @default(144)
+  pointsPerReferral Int            @default(100)
+  prizePoolConfig   String
+  raffleDescription String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  referrals         Referral[]
+  boardSquares      BoardSquare[]
+  raffleEntries     RaffleEntry[]
+}
+
+model Referral {
+  id          String   @id @default(cuid())
+  referrer    User     @relation(fields: [referrerId], references: [id])
+  referrerId  String
+  contest     Contest  @relation(fields: [contestId], references: [id])
+  contestId   String
+  company     String
+  contactName String
+  contactEmail String
+  services    String
+  status      String   @default("SUBMITTED")
+  submittedAt DateTime @default(now())
+  qualifiedAt DateTime?
+  closedAt    DateTime?
+  notes       String?
+  ledgerEntries PointsLedger[]
+  raffleEntries RaffleEntry[]
+}
+
+model BoardSquare {
+  id         String   @id @default(cuid())
+  contest    Contest  @relation(fields: [contestId], references: [id])
+  contestId  String
+  index      Int
+  prizeLabel String
+  prizeTier  String
+  prizeValue Int
+  owner      User?    @relation(fields: [ownerId], references: [id])
+  ownerId    String?
+  wonAt      DateTime?
+}
+
+model PointsLedger {
+  id         String   @id @default(cuid())
+  user       User     @relation(fields: [userId], references: [id])
+  userId     String
+  delta      Int
+  reason     String
+  referral   Referral? @relation(fields: [referralId], references: [id])
+  referralId String?
+  metadata   String?
+  createdAt  DateTime @default(now())
+}
+
+model Reward {
+  id           String        @id @default(cuid())
+  name         String
+  description  String
+  cost         Int
+  tier         String
+  availableQty Int           @default(999)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  redemptions  Redemption[]
+}
+
+model Redemption {
+  id          String @id @default(cuid())
+  user        User   @relation(fields: [userId], references: [id])
+  userId      String
+  reward      Reward @relation(fields: [rewardId], references: [id])
+  rewardId    String
+  cost        Int
+  status      String @default("PENDING")
+  requestedAt DateTime @default(now())
+  fulfilledAt DateTime?
+  notes       String?
+}
+
+model RaffleEntry {
+  id         String   @id @default(cuid())
+  user       User     @relation(fields: [userId], references: [id])
+  userId     String
+  contest    Contest  @relation(fields: [contestId], references: [id])
+  contestId  String
+  referral   Referral? @relation(fields: [referralId], references: [id])
+  referralId String?
+  createdAt  DateTime @default(now())
+}
